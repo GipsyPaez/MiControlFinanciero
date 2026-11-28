@@ -3,12 +3,8 @@
 // MiControl Financiero
 // HU01 - Registrar ingresos y gastos
 // HU02 - Consultar movimientos
+// HU03 - Editar movimientos
 // ============================================
-
-// ============================================
-// HU01
-// ============================================
-
 const movementForm = document.getElementById("movement-form");
 
 const movementType = document.getElementById("movement-type");
@@ -21,6 +17,9 @@ const movementList = document.getElementById("movement-list");
 const totalIncome = document.getElementById("total-income");
 const totalExpense = document.getElementById("total-expense");
 const totalBalance = document.getElementById("total-balance");
+const movementIdInput = document.getElementById("movement-id");
+const saveButton = document.getElementById("save-button");
+const cancelEditButton = document.getElementById("cancel-edit-button");
 
 
 
@@ -48,7 +47,6 @@ function saveMovements() {
     localStorage.setItem("movimientos", JSON.stringify(movements));
 }
 
-
 movementForm.addEventListener("submit", function(event) {
 
     event.preventDefault();
@@ -57,7 +55,6 @@ movementForm.addEventListener("submit", function(event) {
     const description = movementDescription.value.trim();
     const amount = Number(movementAmount.value);
     const date = movementDate.value;
-
 
     if (
         !type ||
@@ -69,34 +66,99 @@ movementForm.addEventListener("submit", function(event) {
         alert("Por favor, introduce todos los datos correctamente.");
         return;
     }
+    const editingId = movementIdInput.value;
 
+    if (editingId) {
+        const movementIndex = movements.findIndex(
+            movement => String(movement.id) === editingId
+        );
 
-    const newMovement = {
-        id: Date.now(),
-        type: type,
-        description: description,
-        amount: amount,
-        date: date
-    };
+        if (movementIndex === -1) {
+            alert("No se ha encontrado el movimiento.");
+            return;
+        }
+        movements[movementIndex] = {
+            ...movements[movementIndex],
+            type: type,
+            description: description,
+            amount: amount,
+            date: date
+        };
 
-    movements.push(newMovement);
+        alert("Movimiento actualizado correctamente.");
 
+    } else {
+        const newMovement = {
+            id: Date.now(),
+            type: type,
+            description: description,
+            amount: amount,
+            date: date
+        };
+        movements.push(newMovement);
 
+        alert("Movimiento registrado correctamente.");
+
+    }
     saveMovements();
     renderMovements();
-
-    alert("Movimiento registrado correctamente.");
-
-
-    movementForm.reset();
-    movementDate.value = getCurrentDate();
+    resetForm();
 
 });
 
+function editMovement(id) {
 
-// ============================================
-// HU02
-// ============================================
+    const movement = movements.find(
+        item => String(item.id) === String(id)
+    );
+
+    if (!movement) {
+        alert("No se ha encontrado el movimiento.");
+        return;
+    }
+
+    movementIdInput.value = movement.id;
+    movementType.value = movement.type;
+    movementDescription.value = movement.description;
+    movementAmount.value = movement.amount;
+    movementDate.value = movement.date;
+
+    document.getElementById("form-title").textContent =
+        "Editar movimiento";
+
+    saveButton.textContent = "Guardar cambios";
+
+    cancelEditButton.hidden = false;
+
+    movementForm.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+}
+
+function resetForm() {
+
+    movementForm.reset();
+
+    movementIdInput.value = "";
+
+    movementDate.value = getCurrentDate();
+
+    document.getElementById("form-title").textContent =
+        "Registrar movimiento";
+
+    saveButton.textContent = "Guardar movimiento";
+
+    cancelEditButton.hidden = true;
+
+}
+
+cancelEditButton.addEventListener("click", function() {
+
+    resetForm();
+
+});
 
 function renderMovements() {
 
@@ -130,7 +192,16 @@ function renderMovements() {
         const dateCell = document.createElement("td");
         const amountCell = document.createElement("td");
         const actionsCell = document.createElement("td");
+        const editButton = document.createElement("button");
 
+        editButton.type = "button";
+        editButton.textContent = "Editar";
+        editButton.className = "btn-edit";
+
+        editButton.addEventListener("click", function() {
+            editMovement(movement.id);
+        });
+        actionsCell.appendChild(editButton);
         descriptionCell.textContent = movement.description;
 
         typeCell.textContent =
@@ -140,7 +211,6 @@ function renderMovements() {
             movement.type === "ingreso" ? "#15966a" : "#dc5555";
 
         typeCell.style.fontWeight = "bold";
-
 
         const formattedDate = new Date(movement.date + "T00:00:00");
 

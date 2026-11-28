@@ -347,3 +347,42 @@ td {
         width: 100%;
     }
 }
+
+/* =====================================
+   HU03 - EDICIÓN DE MOVIMIENTOS
+===================================== */
+
+.btn-secondary {
+    background-color: #e9edf3;
+    color: #263445;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+.btn-secondary:hover {
+    background-color: #dce3ec;
+}
+
+.btn-edit {
+    background-color: #e8eff8;
+    color: #1e3a5f;
+    border: none;
+    border-radius: 5px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.btn-edit:hover {
+    background-color: #d5e3f3;
+}
+
+.form-actions button[hidden] {
+    display: none;
+}
