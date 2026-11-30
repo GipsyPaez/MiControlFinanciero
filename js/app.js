@@ -4,6 +4,8 @@
 // HU01 - Registrar ingresos y gastos
 // HU02 - Consultar movimientos
 // HU03 - Editar movimientos
+// HU04 - Eliminar movimientos
+// HU05 - Buscar y filtrar movimientos
 // ============================================
 const movementForm = document.getElementById("movement-form");
 
@@ -160,18 +162,58 @@ cancelEditButton.addEventListener("click", function() {
 
 });
 
+// HU04 - Eliminar por identificador, previa confirmación.
+function deleteMovement(id) {
+    const index = movements.findIndex(item => String(item.id) === String(id));
+    if (index === -1) return;
+    if (!confirm("¿Deseas eliminar este movimiento? Esta acción no se puede deshacer.")) return;
+    movements.splice(index, 1);
+    saveMovements();
+    if (movementIdInput.value === String(id)) resetForm();
+    renderMovements();
+}
+
+// HU05 - Los filtros solo afectan la visualización, no el almacenamiento.
+const searchDescription = document.getElementById("search-description");
+const filterType = document.getElementById("filter-type");
+const filterDate = document.getElementById("filter-date");
+const filterResults = document.getElementById("filter-results");
+
+function normalizeSearch(value) {
+    return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+function getFilteredMovements() {
+    const search = normalizeSearch(searchDescription.value);
+    return movements.filter(movement =>
+        normalizeSearch(movement.description).includes(search) &&
+        (!filterType.value || movement.type === filterType.value) &&
+        (!filterDate.value || movement.date === filterDate.value)
+    );
+}
+searchDescription.addEventListener("input", renderMovements);
+filterType.addEventListener("change", renderMovements);
+filterDate.addEventListener("change", renderMovements);
+document.getElementById("clear-filters").addEventListener("click", function() {
+    searchDescription.value = "";
+    filterType.value = "";
+    filterDate.value = "";
+    renderMovements();
+});
+
 function renderMovements() {
 
     movementList.replaceChildren();
 
-    if (movements.length === 0) {
+    const filteredMovements = getFilteredMovements();
+    filterResults.textContent = `${filteredMovements.length} de ${movements.length} movimientos`;
+    if (filteredMovements.length === 0) {
 
         const row = document.createElement("tr");
         const cell = document.createElement("td");
 
         cell.colSpan = 5;
         cell.className = "empty-message";
-        cell.textContent = "Todavía no hay movimientos registrados.";
+        cell.textContent = movements.length === 0 ? "Todavía no hay movimientos registrados." : "No se encontraron movimientos con estos filtros.";
 
         row.appendChild(cell);
         movementList.appendChild(row);
@@ -180,7 +222,7 @@ function renderMovements() {
 
         return;
     }
-    const sortedMovements = [...movements].sort((a, b) => {
+    const sortedMovements = [...filteredMovements].sort((a, b) => {
         return b.date.localeCompare(a.date) || b.id - a.id;
     });
     sortedMovements.forEach(function(movement) {
@@ -202,6 +244,14 @@ function renderMovements() {
             editMovement(movement.id);
         });
         actionsCell.appendChild(editButton);
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "Eliminar";
+        deleteButton.className = "btn-delete";
+        deleteButton.addEventListener("click", function() {
+            deleteMovement(movement.id);
+        });
+        actionsCell.appendChild(deleteButton);
         descriptionCell.textContent = movement.description;
 
         typeCell.textContent =

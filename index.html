@@ -145,6 +145,14 @@
                 </div>
             </div>
 
+            <!-- HU05 - Búsqueda y filtros -->
+            <div class="form-grid movement-filters">
+                <div class="form-group"><label for="search-description">Buscar descripción</label><input type="search" id="search-description" placeholder="Ej. Alquiler"></div>
+                <div class="form-group"><label for="filter-type">Filtrar por tipo</label><select id="filter-type"><option value="">Todos</option><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option></select></div>
+                <div class="form-group"><label for="filter-date">Filtrar por fecha</label><input type="date" id="filter-date"></div>
+                <div class="form-group"><button type="button" id="clear-filters" class="btn-secondary">Limpiar filtros</button></div>
+            </div>
+            <p id="filter-results" role="status" class="filter-results"></p>
             <div class="table-container">
 
                 <table>

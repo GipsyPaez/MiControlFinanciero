@@ -386,3 +386,10 @@ td {
 .form-actions button[hidden] {
     display: none;
 }
+
+/* HU04 y HU05 */
+.btn-delete { background: #fce8e8; color: #b52c2c; border: 0; border-radius: 6px; padding: 8px 12px; margin: 4px; cursor: pointer; font-weight: 600; }
+.btn-delete:hover { background: #f7cccc; }
+.movement-filters { margin-bottom: 12px; align-items: end; }
+.movement-filters input[type="search"] { width: 100%; padding: 12px; border: 1px solid #d6dce5; border-radius: 6px; font: inherit; }
+.filter-results { color: #64748b; font-size: 14px; margin-bottom: 12px; }
